@@ -1,0 +1,13 @@
+.vscode/
+*.code-workspace
+.venv/
+__pycache__/
+*.pyc
+*.pth
+.DS_Store
+*.egg-info/
+.ipynb_checkpionts/
+data/
+images/
+results/
+.env
