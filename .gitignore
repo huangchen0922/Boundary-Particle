@@ -11,3 +11,15 @@ data/
 images/
 results/
 .env
+
+# SAM model weights
+*.pth
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+
+# macOS system files
+.DS_Store

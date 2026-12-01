@@ -13,7 +13,7 @@ root = Path(__file__).resolve().parent
 image_path = root / "images/probe1/Au-50nm_Gianluca_x80k_03.png"
 
 checkpoint = (
-    root.parent / "segment-anything-main"
+    root / "models"
     / "sam_vit_b_01ec64.pth"
 )
 
