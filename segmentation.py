@@ -6,7 +6,7 @@ from segment_anything import (
     sam_model_registry,
     SamAutomaticMaskGenerator
 )
-
+from mask_filter import filter_masks
 # 1. File paths
 root = Path(__file__).resolve().parent
 
@@ -41,7 +41,7 @@ mask_generator = SamAutomaticMaskGenerator(
 print("Segmentation started...")
 
 masks = mask_generator.generate(image)
-
+masks = filter_masks(masks, image)
 print("Number of candidate masks:", len(masks))
 
 # 5. Visualize segmentation
@@ -63,7 +63,7 @@ output_dir = root / "results"
 output_dir.mkdir(exist_ok=True)
 
 Image.fromarray(result).save(
-    output_dir / "segmentation_03.png"
+    output_dir / "segmentation_filtered_03.png"
 )
 
 print("Segmentation completed.")
