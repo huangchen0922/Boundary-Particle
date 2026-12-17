@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 root = Path(__file__).resolve().parent
 df = pd.read_csv(root / "results" / "sem_particles_all.csv")
 
-g = df.groupby(["series", "image"])["d_eq_um"].agg(
+g = df.groupby(["series", "image"])["d_feret_px"].agg(
     n="size", d_g=lambda s: np.exp(np.log(s).mean())).reset_index()
 
 fig, ax = plt.subplots(figsize=(6, 4.5))
@@ -18,7 +18,7 @@ for name, c in [("agg", "tab:blue"), ("CEP", "tab:orange")]:
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlabel("particles per image (n)")
-ax.set_ylabel("per-image d_g (um)")
+ax.set_ylabel("per-image d_g (px)")
 ax.legend()
 plt.tight_layout()
 plt.savefig(root / "results" / "n_vs_dg.png", dpi=150)
