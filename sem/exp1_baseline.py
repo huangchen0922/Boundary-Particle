@@ -11,21 +11,18 @@ folder = root / "images" / "SEM" / "probe1"
 out_dir = root / "results"
 out_dir.mkdir(exist_ok=True)
 
-H_EFF = 704   # image area height without the info bar (px)
-N_BINS = 15   # number of histogram bars
+H_EFF = 704
+N_BINS = 15
 
 
 def lognormal_stats(d):
-    """Geometric mean d_g and geometric standard deviation sigma_g."""
     ln = np.log(d)
     return float(np.exp(ln.mean())), float(np.exp(ln.std(ddof=1)))
 
 
 def kde_density(d, grid):
-    """Gaussian KDE computed on ln(d), converted to a density per pixel.
-    If f(ln d) is the density of ln d, the density of d is f(ln d) / d."""
     x = np.log(d)
-    h = 1.06 * x.std(ddof=1) * len(x) ** -0.2  # Silverman bandwidth
+    h = 1.06 * x.std(ddof=1) * len(x) ** -0.2
     gx = np.log(grid)
     f_ln = np.exp(-0.5 * ((gx[:, None] - x[None, :]) / h) ** 2).sum(axis=1) / (len(x) * h * np.sqrt(2 * np.pi))
     return f_ln / grid
@@ -36,19 +33,17 @@ for csv in sorted(folder.glob("CEP*_Results.csv")):
     tif = csv.with_name(csv.name.replace("_Results.csv", ".tif"))
     W, _ = Image.open(tif).size
     df = pd.read_csv(csv, index_col=0)
-    r = np.sqrt(df["Area"] / np.pi)  # area-equivalent radius (px), used only for the border test
+    r = np.sqrt(df["Area"] / np.pi)
     gap = np.minimum.reduce([df["X"] - r, W - df["X"] - r, df["Y"] - r, H_EFF - df["Y"] - r])
     df["image"] = tif.stem
     df["series"] = "agg" if "agg" in tif.stem else "CEP"
-    df["d_feret_px"] = df["Feret"]  # max Feret diameter from the csv, in pixels (no unit conversion)
+    df["d_feret_px"] = df["Feret"]
     df["edge_gap_px"] = gap
     df["boundary"] = gap <= 0
     frames.append(df)
 
 all_df = pd.concat(frames, ignore_index=True)
 
-# Sanity check: Feret should be in pixels, like Area. Feret / area-equivalent diameter is
-# normally between 1 and about 2. A value far from that means Feret is in a different unit.
 ratio = all_df["Feret"] / (2 * np.sqrt(all_df["Area"] / np.pi))
 print("Feret (px) min / median / max:", round(all_df["Feret"].min(), 1),
       round(all_df["Feret"].median(), 1), round(all_df["Feret"].max(), 1))
@@ -80,7 +75,6 @@ all_df.to_csv(out_dir / "sem_particles_all.csv", index=False)
 per_image.to_csv(out_dir / "exp1_per_image.csv", index=False)
 summary.to_csv(out_dir / "exp1_summary.csv", index=False)
 
-# Baseline figure: density histogram (PSD) + KDE + d_g and sigma_g
 d = all_df["d_feret_px"].to_numpy()
 dg, sg = lognormal_stats(d)
 n_b_all = int(all_df["boundary"].sum())
@@ -88,7 +82,6 @@ bins = np.logspace(np.log10(d.min()), np.log10(d.max()), N_BINS + 1)
 grid = np.logspace(np.log10(d.min() / 1.3), np.log10(d.max() * 1.3), 400)
 
 fig, ax = plt.subplots(figsize=(8, 5))
-# the shaded sigma_g band is drawn first so that it stays behind the bars
 ax.axvspan(dg / sg, dg * sg, color="tab:orange", alpha=0.15, label="d_g / sigma_g  to  d_g * sigma_g")
 ax.hist(d, bins=bins, density=True, color="lightsteelblue", edgecolor="black",
         label=f"PSD histogram ({N_BINS} bins)")
